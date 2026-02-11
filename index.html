@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cyber Security Authentication System</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+            color: white;
+        }
+
+        .container {
+            width: 350px;
+            margin: 80px auto;
+            padding: 30px;
+            background: rgba(0,0,0,0.85);
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 0 20px #00c6ff;
+        }
+
+        input {
+            width: 90%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border: none;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #00c6ff;
+            border: none;
+            color: white;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #0072ff;
+        }
+
+        .hidden { display: none; }
+
+        nav {
+            background: #111;
+            padding: 15px;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        nav a:hover {
+            color: #00c6ff;
+        }
+
+        .dashboard {
+            padding: 30px;
+            text-align: center;
+        }
+
+        .safe { color: lightgreen; }
+        .danger { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<!-- REGISTER -->
+<div id="registerSection" class="container">
+    <h2>🔐 Register</h2>
+    <input type="text" id="regUser" placeholder="Enter Username">
+    <button onclick="registerUser()">Register & Enable MFA</button>
+    <p id="regMsg"></p>
+    <button onclick="showLogin()">Go to Login</button>
+</div>
+
+<!-- LOGIN -->
+<div id="loginSection" class="container hidden">
+    <h2>🔐 Login</h2>
+    <input type="text" id="loginUser" placeholder="Enter Username">
+    <button onclick="generateOTP()">Login</button>
+    <p id="loginMsg"></p>
+</div>
+
+<!-- OTP -->
+<div id="otpSection" class="container hidden">
+    <h2>📱 OTP Verification</h2>
+    <input type="text" id="otpInput" placeholder="Enter OTP">
+    <button onclick="verifyOTP()">Verify OTP</button>
+    <p id="otpMsg"></p>
+</div>
+
+<!-- BIOMETRIC -->
+<div id="bioSection" class="container hidden">
+    <h2>🖐 Biometric Authentication</h2>
+    <button onclick="biometricAuth()">Scan Fingerprint</button>
+    <p id="bioMsg"></p>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboardSection" class="hidden">
+
+    <nav>
+        <a onclick="showDashboard()">Dashboard</a>
+        <a onclick="showPhishing()">Phishing Detector</a>
+        <a onclick="showThreat()">Threat Alerts</a>
+        <a onclick="logout()">Logout</a>
+    </nav>
+
+    <div id="dashboardContent" class="dashboard"></div>
+
+</div>
+
+<script>
+
+let generatedOTP = "";
+let loggedIn = false;
+
+// Navigation
+function showLogin() {
+    registerSection.classList.add("hidden");
+    loginSection.classList.remove("hidden");
+}
+
+// Register
+function registerUser() {
+    let user = regUser.value;
+    if(user === "") return alert("Enter Username");
+
+    localStorage.setItem("username", user);
+    regMsg.innerHTML = "Registration Successful & MFA Enabled ✅";
+}
+
+// Login
+function generateOTP() {
+    let user = loginUser.value;
+    let storedUser = localStorage.getItem("username");
+
+    if(user !== storedUser) {
+        loginMsg.innerHTML = "User Not Found ❌";
+        return;
+    }
+
+    generatedOTP = Math.floor(100000 + Math.random() * 900000);
+    alert("Demo OTP: " + generatedOTP);
+
+    loginSection.classList.add("hidden");
+    otpSection.classList.remove("hidden");
+}
+
+// OTP Verify
+function verifyOTP() {
+    if(otpInput.value == generatedOTP) {
+        otpSection.classList.add("hidden");
+        bioSection.classList.remove("hidden");
+    } else {
+        otpMsg.innerHTML = "Invalid OTP ❌";
+    }
+}
+
+// Biometric
+function biometricAuth() {
+    bioMsg.innerHTML = "Scanning...";
+    setTimeout(() => {
+        loggedIn = true;
+        bioSection.classList.add("hidden");
+        dashboardSection.classList.remove("hidden");
+        showDashboard();
+    }, 2000);
+}
+
+// Dashboard
+function showDashboard() {
+    dashboardContent.innerHTML = `
+        <h2>✅ Authentication Successful</h2>
+        <p>Welcome to Secure Dashboard</p>
+        <p>System Status: <span class="safe">Protected</span></p>
+    `;
+}
+
+// Threat Alerts
+function showThreat() {
+    dashboardContent.innerHTML = `
+        <h2>⚠ Threat Monitoring</h2>
+        <p>No active threats detected.</p>
+        <p>Firewall: Active</p>
+        <p>Intrusion Detection: Running</p>
+    `;
+}
+
+// SMART PHISHING DETECTOR
+function showPhishing() {
+    dashboardContent.innerHTML = `
+        <h2>🔎 Smart Phishing Website Detector</h2>
+        <input type="text" id="urlInput" placeholder="Enter Website URL">
+        <button onclick="checkPhishing()">Scan Website</button>
+        <p id="phishingResult"></p>
+    `;
+}
+
+function checkPhishing() {
+    let url = document.getElementById("urlInput").value;
+    let result = document.getElementById("phishingResult");
+
+    if(url === "") {
+        result.innerHTML = "Enter URL to scan ❌";
+        return;
+    }
+
+    let suspiciousWords = ["login", "verify", "update", "bank", "secure", "@", "free"];
+    let riskScore = 0;
+
+    suspiciousWords.forEach(word => {
+        if(url.toLowerCase().includes(word)) {
+            riskScore++;
+        }
+    });
+
+    if(url.startsWith("https://") && riskScore <= 1) {
+        result.innerHTML = "<span class='safe'>Website appears Safe ✅</span>";
+    } else if(riskScore >= 2) {
+        result.innerHTML = "<span class='danger'>⚠ High Risk Phishing Website Detected!</span>";
+    } else {
+        result.innerHTML = "<span class='danger'>⚠ Suspicious Website - Be Careful</span>";
+    }
+}
+
+// Logout
+function logout() {
+    loggedIn = false;
+    dashboardSection.classList.add("hidden");
+    registerSection.classList.remove("hidden");
+    alert("Logged Out Successfully ✅");
+}
+
+</script>
+
+</body>
+</html>
